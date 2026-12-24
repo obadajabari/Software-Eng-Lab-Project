@@ -14,7 +14,7 @@ afterAll(cleanUp);
 const addSlot = (slotNumber, designation = 'STUDENT') =>
   prisma.parkingSlot.create({ data: { areaId: area.id, slotNumber, designation } });
 
-test('a student occupies a slot, and sees it', async () => {
+test('a student occupies a slot, sees it, and releases it', async () => {
   const slot = await addSlot('T-1');
 
   const occupied = await student.post(`/api/slots/${slot.id}/occupy`);
@@ -22,8 +22,12 @@ test('a student occupies a slot, and sees it', async () => {
   expect(occupied.body).toMatchObject({ status: 'OCCUPIED', occupiedByMe: true });
   expect((await student.get('/api/slots/mine')).body.id).toBe(slot.id);
 
+  const released = await student.post(`/api/slots/${slot.id}/release`);
+  expect(released.body).toMatchObject({ status: 'AVAILABLE', occupiedByMe: false });
+  expect((await student.get('/api/slots/mine')).status).toBe(204);
+
   const events = await prisma.slotEvent.findMany({ where: { slotId: slot.id }, orderBy: { id: 'asc' } });
-  expect(events.map((event) => event.action)).toEqual(['OCCUPY']);
+  expect(events.map((event) => event.action)).toEqual(['OCCUPY', 'RELEASE']);
 });
 
 test('a user cannot hold two slots', async () => {
@@ -34,9 +38,10 @@ test('a user cannot hold two slots', async () => {
   expect(res.body.error.message).toBe('You already occupy a slot');
 });
 
-test('nobody can take a slot that someone else holds', async () => {
+test('nobody can release or take a slot that someone else holds', async () => {
   const slot = await addSlot('T-1');
   await student.post(`/api/slots/${slot.id}/occupy`);
+  expect((await staff.post(`/api/slots/${slot.id}/release`)).status).toBe(403);
   expect((await staff.post(`/api/slots/${slot.id}/occupy`)).status).toBe(409);
 });
 

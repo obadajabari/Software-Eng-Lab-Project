@@ -9,6 +9,7 @@ function serviceWith(overrides) {
     findByOccupant: jest.fn().mockResolvedValue(null),
     findById: jest.fn().mockResolvedValue(slotA),
     occupy: jest.fn().mockResolvedValue(true),
+    release: jest.fn().mockResolvedValue(true),
     ...overrides,
   };
   return { slots, service: new SlotService({ slots }) };
@@ -29,6 +30,11 @@ test('BR-07: a user who already holds a slot is refused', async () => {
 test('BR-08: a slot that was just taken is refused', async () => {
   const { service } = serviceWith({ occupy: jest.fn().mockResolvedValue(false) });
   await expect(service.occupy(student, 1)).rejects.toMatchObject({ status: 409, code: 'SLOT_OCCUPIED' });
+});
+
+test('BR-09: a user cannot release a slot they do not hold', async () => {
+  const { service } = serviceWith({ release: jest.fn().mockResolvedValue(false) });
+  await expect(service.release(student, 1)).rejects.toMatchObject({ status: 403, code: 'NOT_YOUR_SLOT' });
 });
 
 test('a slot never shows who else is parked in it', async () => {
