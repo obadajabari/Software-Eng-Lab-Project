@@ -41,6 +41,7 @@ test.each([
   ['get', '/api/slots/mine'],
   ['get', '/api/areas'],
   ['post', '/api/slots/1/occupy'],
+  ['get', '/api/admin/dashboard'],
   ['post', '/api/admin/slots'],
 ])('NFR-04: %s %s without a token returns 401', async (method, url) => {
   const res = await request(app)[method](url);
@@ -51,6 +52,7 @@ test('FR-03: students and staff get 403 on every admin endpoint', async () => {
   for (const role of ['STUDENT', 'STAFF']) {
     const user = await loginAs(role);
     const answers = await Promise.all([
+      user.get('/api/admin/dashboard'),
       user.post('/api/admin/slots', {}),
       user.put('/api/admin/slots/1', {}),
       user.delete('/api/admin/slots/1'),

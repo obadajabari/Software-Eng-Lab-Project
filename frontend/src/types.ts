@@ -29,3 +29,11 @@ export interface SlotInput {
   slotNumber: string
   designation: Designation
 }
+
+export interface Dashboard {
+  total: number
+  available: number
+  occupied: number
+  occupancyPct: number
+  areas: { id: number; name: string; total: number; available: number; occupied: number }[]
+}

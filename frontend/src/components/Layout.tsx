@@ -22,6 +22,7 @@ export function Layout() {
           <span className="mr-auto text-lg font-bold">University Parking</span>
           {user?.role === 'ADMIN' && (
             <nav className="flex gap-1">
+              <NavLink to="/admin/dashboard" className={linkStyle}>Dashboard</NavLink>
               <NavLink to="/admin/slots" className={linkStyle}>Manage slots</NavLink>
             </nav>
           )}
