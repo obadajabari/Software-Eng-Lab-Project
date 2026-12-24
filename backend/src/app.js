@@ -5,6 +5,7 @@ const authRoutes = require('./routes/authRoutes');
 const areaRoutes = require('./routes/areaRoutes');
 const slotRoutes = require('./routes/slotRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const docsRoutes = require('./routes/docsRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -19,6 +20,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/slots', slotRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/docs', docsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
