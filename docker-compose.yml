@@ -1,0 +1,32 @@
+# Starts the whole project on one computer with "docker compose up". The passwords here are for local use only.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: parking_root
+      MYSQL_DATABASE: parking
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pparking_root"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql://root:parking_root@db:3306/parking
+      PORT: 3000
+      ADMIN_EMAIL: admin@example.edu
+      ADMIN_PASSWORD: change-me-please
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

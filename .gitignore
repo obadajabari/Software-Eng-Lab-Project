@@ -1,0 +1,6 @@
+# Files that Git must not save, such as installed packages and secrets.
+node_modules/
+.env
+*.log
+coverage/
+dist/

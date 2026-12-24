@@ -1,0 +1,6 @@
+# Files that are not copied into the Docker image.
+node_modules
+.env
+coverage
+tests
+*.log
