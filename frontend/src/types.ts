@@ -23,3 +23,9 @@ export interface Slot {
   status: SlotStatus
   occupiedByMe?: boolean
 }
+
+export interface SlotInput {
+  areaId: number
+  slotNumber: string
+  designation: Designation
+}

@@ -45,6 +45,29 @@ class SlotRepository {
       return true;
     });
   }
+
+  create(data, adminId) {
+    return this.prisma.$transaction(async (tx) => {
+      const slot = await tx.parkingSlot.create({ data, include: withArea });
+      await tx.slotEvent.create({ data: { slotId: slot.id, userId: adminId, action: 'ADD' } });
+      return slot;
+    });
+  }
+
+  update(id, data, adminId) {
+    return this.prisma.$transaction(async (tx) => {
+      const slot = await tx.parkingSlot.update({ where: { id }, data, include: withArea });
+      await tx.slotEvent.create({ data: { slotId: id, userId: adminId, action: 'UPDATE' } });
+      return slot;
+    });
+  }
+
+  remove(id, adminId) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.slotEvent.create({ data: { slotId: id, userId: adminId, action: 'REMOVE' } });
+      await tx.parkingSlot.delete({ where: { id } });
+    });
+  }
 }
 
 module.exports = SlotRepository;

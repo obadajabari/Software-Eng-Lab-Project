@@ -1,6 +1,6 @@
 // Integration tests: register, login and protected addresses, with a real database.
 const request = require('supertest');
-const { app, cleanUp } = require('./helpers');
+const { app, loginAs, cleanUp } = require('./helpers');
 
 afterAll(cleanUp);
 
@@ -41,7 +41,20 @@ test.each([
   ['get', '/api/slots/mine'],
   ['get', '/api/areas'],
   ['post', '/api/slots/1/occupy'],
+  ['post', '/api/admin/slots'],
 ])('NFR-04: %s %s without a token returns 401', async (method, url) => {
   const res = await request(app)[method](url);
   expect(res.status).toBe(401);
+});
+
+test('FR-03: students and staff get 403 on every admin endpoint', async () => {
+  for (const role of ['STUDENT', 'STAFF']) {
+    const user = await loginAs(role);
+    const answers = await Promise.all([
+      user.post('/api/admin/slots', {}),
+      user.put('/api/admin/slots/1', {}),
+      user.delete('/api/admin/slots/1'),
+    ]);
+    expect(answers.every((res) => res.status === 403)).toBe(true);
+  }
 });
