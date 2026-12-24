@@ -62,3 +62,11 @@ test('FR-12: Available frees a slot from its driver, Occupied blocks it, and bot
 
   expect((await admin.patch(`/api/admin/slots/${id}/status`, { status: 'GONE' })).status).toBe(400);
 });
+
+test('the dashboard counts the slots of an area', async () => {
+  const { id } = (await admin.post('/api/admin/slots', newSlot())).body;
+  await admin.post('/api/admin/slots', newSlot({ slotNumber: 'T-2' }));
+  await student.post(`/api/slots/${id}/occupy`);
+  const { body } = await admin.get('/api/admin/dashboard');
+  expect(body.areas.find((row) => row.id === area.id)).toMatchObject({ total: 2, available: 1, occupied: 1 });
+});

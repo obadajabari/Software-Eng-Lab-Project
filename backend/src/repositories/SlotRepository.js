@@ -80,6 +80,11 @@ class SlotRepository {
       await tx.parkingSlot.delete({ where: { id } });
     });
   }
+
+  async countByAreaAndStatus() {
+    const rows = await this.prisma.parkingSlot.groupBy({ by: ['areaId', 'status'], _count: true });
+    return rows.map((row) => ({ areaId: row.areaId, status: row.status, count: row._count }));
+  }
 }
 
 module.exports = SlotRepository;

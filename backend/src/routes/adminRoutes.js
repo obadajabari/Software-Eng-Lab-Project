@@ -1,11 +1,15 @@
 // API addresses for administrators only.
 const express = require('express');
-const { adminService } = require('../container');
+const { adminService, dashboardService } = require('../container');
 const { authenticate, requireRole } = require('../middleware/auth');
 const parseId = require('../middleware/parseId');
 
 const router = express.Router();
 router.use(authenticate, requireRole('ADMIN'));
+
+router.get('/dashboard', async (req, res) => {
+  res.json(await dashboardService.summary());
+});
 
 router.post('/slots', async (req, res) => {
   res.status(201).json(await adminService.addSlot(req.user, req.body ?? {}));

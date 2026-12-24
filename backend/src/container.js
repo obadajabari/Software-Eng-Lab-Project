@@ -8,6 +8,7 @@ const { StudentPolicy, StaffPolicy } = require('./policies/parkingPolicies');
 const AuthService = require('./services/AuthService');
 const SlotService = require('./services/SlotService');
 const AdminService = require('./services/AdminService');
+const DashboardService = require('./services/DashboardService');
 
 const users = new UserRepository(prisma);
 const areas = new AreaRepository(prisma);
@@ -19,4 +20,5 @@ module.exports = {
   authService: new AuthService({ users, ...env }),
   slotService: new SlotService({ slots, policies }),
   adminService: new AdminService({ slots, areas }),
+  dashboardService: new DashboardService({ slots, areas }),
 };
