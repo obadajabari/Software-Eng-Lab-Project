@@ -50,7 +50,7 @@ Jira board: https://obadajabari.atlassian.net/jira/software/projects/OOH/boards/
 
 ## How we work with Git
 - Never push directly to `main`.
-- One branch per Jira ticket, with the name of its owner: `feature/OOH-43-hammam-user-registration`
+- One branch per Jira ticket, with the name of its owner: `hammam/OOH-43-user-registration`
 - Start every commit message with the ticket key: `OOH-43 Add registration form validation`
 - Open a pull request and get it reviewed by another member before merging.
 - Everyone commits from their own GitHub account.
