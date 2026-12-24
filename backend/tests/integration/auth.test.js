@@ -38,6 +38,7 @@ test('a wrong password and an unknown email give the same 401', async () => {
 test.each([
   ['post', '/api/auth/logout'],
   ['get', '/api/slots'],
+  ['get', '/api/areas'],
 ])('NFR-04: %s %s without a token returns 401', async (method, url) => {
   const res = await request(app)[method](url);
   expect(res.status).toBe(401);

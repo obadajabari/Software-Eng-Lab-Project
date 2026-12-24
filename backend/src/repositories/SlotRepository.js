@@ -6,8 +6,9 @@ class SlotRepository {
     this.prisma = prisma;
   }
 
-  findAll() {
+  findAll({ areaId, status } = {}) {
     return this.prisma.parkingSlot.findMany({
+      where: { areaId, status },
       include: withArea,
       orderBy: [{ area: { name: 'asc' } }, { slotNumber: 'asc' }],
     });
