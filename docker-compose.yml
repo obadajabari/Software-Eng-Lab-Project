@@ -20,6 +20,9 @@ services:
     environment:
       DATABASE_URL: mysql://root:parking_root@db:3306/parking
       PORT: 3000
+      JWT_SECRET: local-development-secret
+      STUDENT_EMAIL_DOMAIN: student.example.edu
+      STAFF_EMAIL_DOMAIN: example.edu
       ADMIN_EMAIL: admin@example.edu
       ADMIN_PASSWORD: change-me-please
     ports:
