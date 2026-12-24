@@ -2,11 +2,13 @@
 const express = require('express');
 const ApiError = require('../errors/ApiError');
 const { slotService } = require('../container');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, requireRole } = require('../middleware/auth');
 const parseId = require('../middleware/parseId');
 
 const router = express.Router();
 router.use(authenticate);
+
+const driversOnly = requireRole('STUDENT', 'STAFF');
 
 router.get('/', async (req, res) => {
   const { areaId, status } = req.query;
@@ -18,6 +20,16 @@ router.get('/', async (req, res) => {
     status: status || undefined,
   };
   res.json(await slotService.list(req.user, filters));
+});
+
+router.get('/mine', driversOnly, async (req, res) => {
+  const slot = await slotService.findMine(req.user);
+  if (!slot) return res.status(204).end();
+  return res.json(slot);
+});
+
+router.post('/:id/occupy', driversOnly, async (req, res) => {
+  res.json(await slotService.occupy(req.user, parseId(req.params.id)));
 });
 
 module.exports = router;

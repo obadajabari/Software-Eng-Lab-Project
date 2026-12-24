@@ -1,24 +1,53 @@
 // The main page for students and staff: the slots, grouped by area.
 import { useCallback, useState } from 'react'
-import { api } from '../api'
+import { api, messageOf } from '../api'
 import { Notice } from '../components/Notice'
 import { SlotCard } from '../components/SlotCard'
 import { type Filters, SlotFilters } from '../components/SlotFilters'
+import type { Slot } from '../types'
 import { usePolling } from '../usePolling'
 
 export function SlotsPage() {
   const [filters, setFilters] = useState<Filters>({ areaId: '', status: '' })
+  const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const load = useCallback(() => api.slots(filters.areaId, filters.status), [filters])
-  const { data, error } = usePolling(load)
+  const load = useCallback(async () => {
+    const [slots, mine] = await Promise.all([api.slots(filters.areaId, filters.status), api.mySlot()])
+    return { slots, mine }
+  }, [filters])
+  const { data, error, refresh } = usePolling(load)
 
-  const slots = data ?? []
+  async function run(action: () => Promise<Slot>, successText: string) {
+    setBusy(true)
+    setNotice(null)
+    try {
+      await action()
+      setNotice({ kind: 'success', text: successText })
+    } catch (e) {
+      setNotice({ kind: 'error', text: messageOf(e) })
+    }
+    await refresh()
+    setBusy(false)
+  }
+
+  const mine = data?.mine
+  const slots = data?.slots ?? []
   const areaNames = [...new Set(slots.map((slot) => slot.areaName))]
 
   return (
     <>
       <h1 className="text-2xl font-bold">Parking slots</h1>
       {error && <Notice kind="error" text="Could not load slots, retrying" />}
+      {notice && <Notice {...notice} />}
+
+      {mine && (
+        <section className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-lg bg-blue-800 p-4 text-white">
+          <p className="mr-auto text-lg">
+            You are parked in slot <strong>{mine.slotNumber}</strong>, {mine.areaName}
+          </p>
+        </section>
+      )}
 
       <SlotFilters filters={filters} onChange={setFilters} />
 
@@ -36,7 +65,13 @@ export function SlotsPage() {
             </h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {inArea.map((slot) => (
-                <SlotCard key={slot.id} slot={slot} />
+                <SlotCard
+                  key={slot.id}
+                  slot={slot}
+                  busy={busy}
+                  canOccupy={!mine}
+                  onOccupy={() => run(() => api.occupy(slot.id), `You are parked in slot ${slot.slotNumber}`)}
+                />
               ))}
             </ul>
           </section>

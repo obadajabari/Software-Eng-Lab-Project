@@ -1,7 +1,14 @@
 // One parking slot on the slots page.
 import type { Slot } from '../types'
 
-export function SlotCard({ slot }: { slot: Slot }) {
+interface Props {
+  slot: Slot
+  canOccupy: boolean
+  busy: boolean
+  onOccupy: () => void
+}
+
+export function SlotCard({ slot, canOccupy, busy, onOccupy }: Props) {
   const free = slot.status === 'AVAILABLE'
   let colors = 'border-slate-300 bg-slate-200 text-slate-600'
   if (free) colors = 'border-green-600 bg-white'
@@ -14,6 +21,11 @@ export function SlotCard({ slot }: { slot: Slot }) {
       <span className="text-sm font-medium">
         {slot.occupiedByMe ? 'Your car is here' : free ? 'Available' : 'Occupied'}
       </span>
+      {free && canOccupy && (
+        <button className="btn-primary mt-2" disabled={busy} onClick={onOccupy} aria-label={`Occupy ${slot.slotNumber}`}>
+          Occupy
+        </button>
+      )}
     </li>
   )
 }
