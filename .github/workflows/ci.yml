@@ -30,6 +30,9 @@ jobs:
 
     env:
       DATABASE_URL: mysql://root:test@127.0.0.1:3306/parking_test
+      JWT_SECRET: ci-secret
+      STUDENT_EMAIL_DOMAIN: student.example.edu
+      STAFF_EMAIL_DOMAIN: example.edu
 
     steps:
       - uses: actions/checkout@v6

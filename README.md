@@ -28,6 +28,9 @@ This starts MySQL and the API, and adds sample data.
 
 - Website: run `npm ci` and `npm run dev` in `frontend/`, then open http://localhost:5173
 - Administrator login: `admin@example.edu` / `change-me-please`
+- To register, use `name@student.example.edu` (student) or `name@example.edu` (staff). The domains are set in `docker-compose.yml`.
+
+`docker compose down` stops it. Add `-v` to also delete the data.
 
 ## Run the tests
 The integration tests need the database, so start it first:
