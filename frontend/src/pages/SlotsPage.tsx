@@ -1,6 +1,6 @@
 // The main page for students and staff: the slots, grouped by area.
 import { useCallback, useState } from 'react'
-import { api, messageOf } from '../api'
+import { api, messageOf, session } from '../api'
 import { Notice } from '../components/Notice'
 import { SlotCard } from '../components/SlotCard'
 import { type Filters, SlotFilters } from '../components/SlotFilters'
@@ -8,6 +8,7 @@ import type { Slot } from '../types'
 import { usePolling } from '../usePolling'
 
 export function SlotsPage() {
+  const isStudent = session.user()?.role === 'STUDENT'
   const [filters, setFilters] = useState<Filters>({ areaId: '', status: '' })
   const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -29,6 +30,11 @@ export function SlotsPage() {
     }
     await refresh()
     setBusy(false)
+  }
+
+  function reasonNotToOccupy(slot: Slot) {
+    if (isStudent && slot.designation === 'STAFF') return 'Reserved for staff'
+    return ''
   }
 
   const mine = data?.mine
@@ -73,6 +79,7 @@ export function SlotsPage() {
                   slot={slot}
                   busy={busy}
                   canOccupy={!mine}
+                  reason={reasonNotToOccupy(slot)}
                   onOccupy={() => run(() => api.occupy(slot.id), `You are parked in slot ${slot.slotNumber}`)}
                 />
               ))}

@@ -38,6 +38,12 @@ test('a user cannot hold two slots', async () => {
   expect(res.body.error.message).toBe('You already occupy a slot');
 });
 
+test('FR-08: a student is refused a Staff slot, staff is not', async () => {
+  const slot = await addSlot('T-1', 'STAFF');
+  expect((await student.post(`/api/slots/${slot.id}/occupy`)).status).toBe(403);
+  expect((await staff.post(`/api/slots/${slot.id}/occupy`)).status).toBe(200);
+});
+
 test('nobody can release or take a slot that someone else holds', async () => {
   const slot = await addSlot('T-1');
   await student.post(`/api/slots/${slot.id}/occupy`);

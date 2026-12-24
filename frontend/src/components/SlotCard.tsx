@@ -4,11 +4,12 @@ import type { Slot } from '../types'
 interface Props {
   slot: Slot
   canOccupy: boolean
+  reason: string
   busy: boolean
   onOccupy: () => void
 }
 
-export function SlotCard({ slot, canOccupy, busy, onOccupy }: Props) {
+export function SlotCard({ slot, canOccupy, reason, busy, onOccupy }: Props) {
   const free = slot.status === 'AVAILABLE'
   let colors = 'border-slate-300 bg-slate-200 text-slate-600'
   if (free) colors = 'border-green-600 bg-white'
@@ -21,11 +22,12 @@ export function SlotCard({ slot, canOccupy, busy, onOccupy }: Props) {
       <span className="text-sm font-medium">
         {slot.occupiedByMe ? 'Your car is here' : free ? 'Available' : 'Occupied'}
       </span>
-      {free && canOccupy && (
+      {free && canOccupy && !reason && (
         <button className="btn-primary mt-2" disabled={busy} onClick={onOccupy} aria-label={`Occupy ${slot.slotNumber}`}>
           Occupy
         </button>
       )}
+      {free && canOccupy && reason && <span className="mt-2 text-xs text-slate-600">{reason}</span>}
     </li>
   )
 }

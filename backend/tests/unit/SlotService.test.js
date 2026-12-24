@@ -1,6 +1,8 @@
 // Unit tests: slot rules, with a fake slot repository.
 const SlotService = require('../../src/services/SlotService');
+const { StudentPolicy } = require('../../src/policies/parkingPolicies');
 
+const policies = { STUDENT: new StudentPolicy() };
 const student = { id: 7, role: 'STUDENT' };
 const slotA = { id: 1, slotNumber: 'A-01', areaId: 1, area: { name: 'Main Gate' }, designation: 'STUDENT', status: 'AVAILABLE', occupiedBy: null };
 
@@ -12,7 +14,7 @@ function serviceWith(overrides) {
     release: jest.fn().mockResolvedValue(true),
     ...overrides,
   };
-  return { slots, service: new SlotService({ slots }) };
+  return { slots, service: new SlotService({ slots, policies }) };
 }
 
 test('occupying a free slot works', async () => {
@@ -24,6 +26,14 @@ test('occupying a free slot works', async () => {
 test('BR-07: a user who already holds a slot is refused', async () => {
   const { slots, service } = serviceWith({ findByOccupant: jest.fn().mockResolvedValue(slotA) });
   await expect(service.occupy(student, 1)).rejects.toMatchObject({ status: 409, code: 'ALREADY_HOLDING' });
+  expect(slots.occupy).not.toHaveBeenCalled();
+});
+
+test('FR-08: a student is refused a Staff slot', async () => {
+  const { slots, service } = serviceWith({
+    findById: jest.fn().mockResolvedValue({ ...slotA, designation: 'STAFF' }),
+  });
+  await expect(service.occupy(student, 1)).rejects.toMatchObject({ status: 403, code: 'STAFF_ONLY' });
   expect(slots.occupy).not.toHaveBeenCalled();
 });
 
