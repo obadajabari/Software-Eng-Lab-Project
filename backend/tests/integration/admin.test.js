@@ -44,11 +44,21 @@ test('an occupied slot is deleted only with confirm=true', async () => {
   expect((await admin.delete(`/api/admin/slots/${id}?confirm=true`)).status).toBe(204);
 });
 
-test('FR-12: setting a slot to Available frees it from its driver', async () => {
+test('FR-12: Available frees a slot from its driver, Occupied blocks it, and both are recorded', async () => {
   const { id } = (await admin.post('/api/admin/slots', newSlot())).body;
   await student.post(`/api/slots/${id}/occupy`);
   const res = await admin.patch(`/api/admin/slots/${id}/status`, { status: 'AVAILABLE' });
   expect(res.body.status).toBe('AVAILABLE');
   expect((await student.get('/api/slots/mine')).status).toBe(204);
+
+  const blocked = await admin.patch(`/api/admin/slots/${id}/status`, { status: 'OCCUPIED' });
+  expect(blocked.body.status).toBe('OCCUPIED');
+  const refused = await student.post(`/api/slots/${id}/occupy`);
+  expect(refused.status).toBe(409);
+  expect(refused.body.error.code).toBe('SLOT_OCCUPIED');
+
+  const events = await prisma.slotEvent.findMany({ where: { slotId: id }, orderBy: { id: 'asc' } });
+  expect(events.map((event) => event.action)).toEqual(['ADD', 'OCCUPY', 'STATUS_CHANGE', 'STATUS_CHANGE']);
+
   expect((await admin.patch(`/api/admin/slots/${id}/status`, { status: 'GONE' })).status).toBe(400);
 });
