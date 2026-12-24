@@ -5,8 +5,9 @@ const DUPLICATE = 'P2002';
 const RAW_QUERY_FAILED = 'P2010';
 
 class SlotService {
-  constructor({ slots }) {
+  constructor({ slots, policies }) {
     this.slots = slots;
+    this.policies = policies;
   }
 
   async list(user, filters) {
@@ -22,7 +23,10 @@ class SlotService {
   async occupy(user, slotId) {
     if (await this.slots.findByOccupant(user.id)) throw alreadyHolding();
 
-    await this.#getSlot(slotId);
+    const slot = await this.#getSlot(slotId);
+    if (!this.policies[user.role].canOccupy(slot)) {
+      throw new ApiError(403, 'STAFF_ONLY', 'This slot is reserved for staff');
+    }
 
     let taken;
     try {
