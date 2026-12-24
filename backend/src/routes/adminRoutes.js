@@ -1,0 +1,24 @@
+// API addresses for administrators only.
+const express = require('express');
+const { adminService } = require('../container');
+const { authenticate, requireRole } = require('../middleware/auth');
+const parseId = require('../middleware/parseId');
+
+const router = express.Router();
+router.use(authenticate, requireRole('ADMIN'));
+
+router.post('/slots', async (req, res) => {
+  res.status(201).json(await adminService.addSlot(req.user, req.body ?? {}));
+});
+
+router.put('/slots/:id', async (req, res) => {
+  res.json(await adminService.updateSlot(req.user, parseId(req.params.id), req.body ?? {}));
+});
+
+router.delete('/slots/:id', async (req, res) => {
+  const confirmed = req.query.confirm === 'true';
+  await adminService.removeSlot(req.user, parseId(req.params.id), confirmed);
+  res.status(204).end();
+});
+
+module.exports = router;

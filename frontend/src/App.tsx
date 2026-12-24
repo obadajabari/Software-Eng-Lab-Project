@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { RequireRole } from './components/RequireRole'
 import { LoginPage } from './pages/LoginPage'
+import { ManageSlotsPage } from './pages/ManageSlotsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SlotsPage } from './pages/SlotsPage'
 
@@ -17,7 +18,7 @@ export function App() {
             <Route path="/slots" element={<SlotsPage />} />
           </Route>
           <Route element={<RequireRole roles={['ADMIN']} />}>
-            <Route path="/admin/slots" element={<p>The admin pages come in a later step.</p>} />
+            <Route path="/admin/slots" element={<ManageSlotsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/slots" replace />} />
