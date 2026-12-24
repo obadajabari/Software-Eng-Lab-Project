@@ -24,9 +24,9 @@ Start Docker Desktop, then in this folder:
 ```
 docker compose up --build
 ```
-This starts MySQL and the API, and adds sample data.
+This starts MySQL, the API and the website, and adds sample data.
 
-- Website: run `npm ci` and `npm run dev` in `frontend/`, then open http://localhost:5173
+- Website: http://localhost:8080
 - API documentation (Swagger): http://localhost:3000/api/docs
 - Administrator login: `admin@example.edu` / `change-me-please`
 - To register, use `name@student.example.edu` (student) or `name@example.edu` (staff). The domains are set in `docker-compose.yml`.
