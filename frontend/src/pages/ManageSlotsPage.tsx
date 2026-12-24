@@ -28,6 +28,11 @@ export function ManageSlotsPage() {
     await refresh()
   }
 
+  function toggleStatus(slot: Slot) {
+    const next = slot.status === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE'
+    run(() => api.setStatus(slot.id, next), `Slot ${slot.slotNumber} is now ${next.toLowerCase()}`)
+  }
+
   function remove(slot: Slot) {
     setToRemove(null)
     run(() => api.removeSlot(slot.id), `Slot ${slot.slotNumber} removed`)
@@ -81,6 +86,9 @@ export function ManageSlotsPage() {
                     {slot.status === 'AVAILABLE' ? 'Available' : 'Occupied'}
                   </td>
                   <td className="flex gap-2 py-2 whitespace-nowrap">
+                    <button className="btn-plain" onClick={() => toggleStatus(slot)}>
+                      {slot.status === 'AVAILABLE' ? 'Mark occupied' : 'Mark available'}
+                    </button>
                     <button className="btn-plain" onClick={() => setForm({ slot })}>Edit</button>
                     <button className="btn-plain text-red-700" onClick={() => setToRemove(slot)}>Remove</button>
                   </td>

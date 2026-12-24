@@ -62,6 +62,18 @@ class SlotRepository {
     });
   }
 
+  setStatus(id, status, adminId) {
+    return this.prisma.$transaction(async (tx) => {
+      const slot = await tx.parkingSlot.update({
+        where: { id },
+        data: { status, occupiedBy: null, occupiedAt: status === 'OCCUPIED' ? new Date() : null },
+        include: withArea,
+      });
+      await tx.slotEvent.create({ data: { slotId: id, userId: adminId, action: 'STATUS_CHANGE' } });
+      return slot;
+    });
+  }
+
   remove(id, adminId) {
     return this.prisma.$transaction(async (tx) => {
       await tx.slotEvent.create({ data: { slotId: id, userId: adminId, action: 'REMOVE' } });

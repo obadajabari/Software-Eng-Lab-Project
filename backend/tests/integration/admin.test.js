@@ -43,3 +43,12 @@ test('an occupied slot is deleted only with confirm=true', async () => {
   expect((await admin.delete(`/api/admin/slots/${id}`)).status).toBe(409);
   expect((await admin.delete(`/api/admin/slots/${id}?confirm=true`)).status).toBe(204);
 });
+
+test('FR-12: setting a slot to Available frees it from its driver', async () => {
+  const { id } = (await admin.post('/api/admin/slots', newSlot())).body;
+  await student.post(`/api/slots/${id}/occupy`);
+  const res = await admin.patch(`/api/admin/slots/${id}/status`, { status: 'AVAILABLE' });
+  expect(res.body.status).toBe('AVAILABLE');
+  expect((await student.get('/api/slots/mine')).status).toBe(204);
+  expect((await admin.patch(`/api/admin/slots/${id}/status`, { status: 'GONE' })).status).toBe(400);
+});
