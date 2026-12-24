@@ -1,0 +1,14 @@
+# Web server settings. It serves the React pages and sends /api requests to the backend.
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  location / {
+    try_files $uri /index.html;
+  }
+
+  location /api/ {
+    proxy_pass ${BACKEND_URL};
+    proxy_ssl_server_name on;
+  }
+}

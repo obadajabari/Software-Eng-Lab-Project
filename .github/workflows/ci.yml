@@ -1,5 +1,5 @@
 # CI/CD pipeline. It checks every pull request and every merge into main.
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -59,3 +59,28 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t smart-parking-backend ./backend
+      - run: docker build -t smart-parking-frontend ./frontend
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push'
+    steps:
+      - name: Call the deploy hooks
+        env:
+          BACKEND_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
+          FRONTEND_HOOK: ${{ secrets.FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$BACKEND_HOOK" ] || [ -z "$FRONTEND_HOOK" ]; then
+            echo "::warning::Deploy hooks are not set yet, so nothing was deployed"
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$BACKEND_HOOK"
+          curl --fail --silent --show-error -X POST "$FRONTEND_HOOK"
