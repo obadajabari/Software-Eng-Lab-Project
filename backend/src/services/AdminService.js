@@ -2,6 +2,7 @@
 const ApiError = require('../errors/ApiError');
 
 const DESIGNATIONS = ['STUDENT', 'STAFF'];
+const STATUSES = ['AVAILABLE', 'OCCUPIED'];
 const DUPLICATE = 'P2002';
 
 class AdminService {
@@ -27,6 +28,15 @@ class AdminService {
       throw new ApiError(409, 'CONFIRM_REQUIRED', 'This slot is occupied. Confirm to remove it anyway');
     }
     await this.slots.remove(slotId, admin.id);
+  }
+
+  async setStatus(admin, slotId, status) {
+    if (!STATUSES.includes(status)) {
+      throw new ApiError(400, 'INVALID_STATUS', 'Status must be AVAILABLE or OCCUPIED');
+    }
+    const slot = await this.#getSlot(slotId);
+    if (slot.status === status) return toView(slot);
+    return toView(await this.slots.setStatus(slotId, status, admin.id));
   }
 
   async #getSlot(slotId) {

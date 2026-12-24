@@ -54,6 +54,7 @@ test('FR-03: students and staff get 403 on every admin endpoint', async () => {
       user.post('/api/admin/slots', {}),
       user.put('/api/admin/slots/1', {}),
       user.delete('/api/admin/slots/1'),
+      user.patch('/api/admin/slots/1/status', {}),
     ]);
     expect(answers.every((res) => res.status === 403)).toBe(true);
   }

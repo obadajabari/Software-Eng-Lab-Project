@@ -21,4 +21,8 @@ router.delete('/slots/:id', async (req, res) => {
   res.status(204).end();
 });
 
+router.patch('/slots/:id/status', async (req, res) => {
+  res.json(await adminService.setStatus(req.user, parseId(req.params.id), req.body?.status));
+});
+
 module.exports = router;

@@ -1,5 +1,5 @@
 // All requests from the website to the API, and the saved login.
-import type { Area, Role, Slot, SlotInput, User } from './types'
+import type { Area, Role, Slot, SlotInput, SlotStatus, User } from './types'
 
 const TOKEN_KEY = 'parking.token'
 const USER_KEY = 'parking.user'
@@ -74,6 +74,7 @@ export const api = {
   addSlot: (input: SlotInput) => call<Slot>('POST', '/admin/slots', input),
   updateSlot: (id: number, input: SlotInput) => call<Slot>('PUT', `/admin/slots/${id}`, input),
   removeSlot: (id: number) => call('DELETE', `/admin/slots/${id}?confirm=true`),
+  setStatus: (id: number, status: SlotStatus) => call<Slot>('PATCH', `/admin/slots/${id}/status`, { status }),
 }
 
 export function messageOf(error: unknown): string {
