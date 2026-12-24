@@ -1,0 +1,17 @@
+// Builds the API: connects each address to its routes and the error handler. Tests use it without starting a server.
+const express = require('express');
+const prisma = require('./config/prisma');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+const app = express();
+app.use(express.json());
+
+app.get('/api/health', async (req, res) => {
+  await prisma.$queryRaw`SELECT 1`;
+  res.json({ status: 'ok' });
+});
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
