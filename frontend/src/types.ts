@@ -9,6 +9,11 @@ export interface User {
   role: Role
 }
 
+export interface Area {
+  id: number
+  name: string
+}
+
 export interface Slot {
   id: number
   slotNumber: string

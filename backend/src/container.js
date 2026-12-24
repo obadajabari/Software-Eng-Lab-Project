@@ -2,14 +2,17 @@
 const prisma = require('./config/prisma');
 const env = require('./config/env');
 const UserRepository = require('./repositories/UserRepository');
+const AreaRepository = require('./repositories/AreaRepository');
 const SlotRepository = require('./repositories/SlotRepository');
 const AuthService = require('./services/AuthService');
 const SlotService = require('./services/SlotService');
 
 const users = new UserRepository(prisma);
+const areas = new AreaRepository(prisma);
 const slots = new SlotRepository(prisma);
 
 module.exports = {
+  areas,
   authService: new AuthService({ users, ...env }),
   slotService: new SlotService({ slots }),
 };

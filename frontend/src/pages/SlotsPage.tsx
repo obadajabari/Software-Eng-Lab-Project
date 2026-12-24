@@ -1,12 +1,16 @@
 // The main page for students and staff: the slots, grouped by area.
+import { useCallback, useState } from 'react'
 import { api } from '../api'
 import { Notice } from '../components/Notice'
 import { SlotCard } from '../components/SlotCard'
+import { type Filters, SlotFilters } from '../components/SlotFilters'
 import { usePolling } from '../usePolling'
 
 export function SlotsPage() {
+  const [filters, setFilters] = useState<Filters>({ areaId: '', status: '' })
 
-  const { data, error } = usePolling(api.slots)
+  const load = useCallback(() => api.slots(filters.areaId, filters.status), [filters])
+  const { data, error } = usePolling(load)
 
   const slots = data ?? []
   const areaNames = [...new Set(slots.map((slot) => slot.areaName))]
@@ -16,9 +20,11 @@ export function SlotsPage() {
       <h1 className="text-2xl font-bold">Parking slots</h1>
       {error && <Notice kind="error" text="Could not load slots, retrying" />}
 
+      <SlotFilters filters={filters} onChange={setFilters} />
+
       {!data && !error && <p>Loading slots…</p>}
       {data && slots.length === 0 && (
-        <p className="card">No parking slots yet</p>
+        <p className="card">{filters.status === 'OCCUPIED' ? 'No occupied slots' : 'No available slots'}</p>
       )}
       {areaNames.map((areaName) => {
         const inArea = slots.filter((slot) => slot.areaName === areaName)

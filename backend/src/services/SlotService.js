@@ -4,8 +4,8 @@ class SlotService {
     this.slots = slots;
   }
 
-  async list(user) {
-    const slots = await this.slots.findAll();
+  async list(user, filters) {
+    const slots = await this.slots.findAll(filters);
     return slots.map((slot) => this.#toView(slot, user));
   }
 
