@@ -1,5 +1,5 @@
 // All requests from the website to the API, and the saved login.
-import type { Role, User } from './types'
+import type { Role, Slot, User } from './types'
 
 const TOKEN_KEY = 'parking.token'
 const USER_KEY = 'parking.user'
@@ -63,6 +63,8 @@ export const api = {
   login: (email: string, password: string) =>
     call<{ token: string; user: User }>('POST', '/auth/login', { email, password }),
   logout: () => call('POST', '/auth/logout'),
+
+  slots: () => call<Slot[]>('GET', '/slots'),
 }
 
 export function messageOf(error: unknown): string {

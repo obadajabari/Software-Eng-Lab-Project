@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { RequireRole } from './components/RequireRole'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { SlotsPage } from './pages/SlotsPage'
 
 export function App() {
   return (
@@ -13,7 +14,7 @@ export function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<Layout />}>
           <Route element={<RequireRole roles={['STUDENT', 'STAFF']} />}>
-            <Route path="/slots" element={<p>The parking slots come in the next step.</p>} />
+            <Route path="/slots" element={<SlotsPage />} />
           </Route>
           <Route element={<RequireRole roles={['ADMIN']} />}>
             <Route path="/admin/slots" element={<p>The admin pages come in a later step.</p>} />
