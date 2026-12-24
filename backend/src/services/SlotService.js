@@ -36,6 +36,14 @@ class SlotService {
     return this.#toView(await this.#getSlot(slotId), user);
   }
 
+  async release(user, slotId) {
+    await this.#getSlot(slotId);
+    if (!(await this.slots.release(slotId, user.id))) {
+      throw new ApiError(403, 'NOT_YOUR_SLOT', 'This is not your slot');
+    }
+    return this.#toView(await this.#getSlot(slotId), user);
+  }
+
   async #getSlot(slotId) {
     const slot = await this.slots.findById(slotId);
     if (!slot) throw new ApiError(404, 'SLOT_NOT_FOUND', 'Slot not found');

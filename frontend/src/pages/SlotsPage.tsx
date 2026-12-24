@@ -46,6 +46,9 @@ export function SlotsPage() {
           <p className="mr-auto text-lg">
             You are parked in slot <strong>{mine.slotNumber}</strong>, {mine.areaName}
           </p>
+          <button className="btn bg-white text-blue-900 hover:bg-blue-50" disabled={busy} onClick={() => run(() => api.release(mine.id), 'Slot released')}>
+            Release
+          </button>
         </section>
       )}
 

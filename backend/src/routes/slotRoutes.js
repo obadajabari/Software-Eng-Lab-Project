@@ -32,4 +32,8 @@ router.post('/:id/occupy', driversOnly, async (req, res) => {
   res.json(await slotService.occupy(req.user, parseId(req.params.id)));
 });
 
+router.post('/:id/release', driversOnly, async (req, res) => {
+  res.json(await slotService.release(req.user, parseId(req.params.id)));
+});
+
 module.exports = router;

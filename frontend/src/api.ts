@@ -69,6 +69,7 @@ export const api = {
     call<Slot[]>('GET', `/slots?${new URLSearchParams({ areaId, status })}`),
   mySlot: () => call<Slot | null>('GET', '/slots/mine'),
   occupy: (id: number) => call<Slot>('POST', `/slots/${id}/occupy`),
+  release: (id: number) => call<Slot>('POST', `/slots/${id}/release`),
 }
 
 export function messageOf(error: unknown): string {

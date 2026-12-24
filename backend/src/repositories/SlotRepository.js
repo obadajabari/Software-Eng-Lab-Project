@@ -33,6 +33,18 @@ class SlotRepository {
       return true;
     });
   }
+
+  release(slotId, userId) {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.parkingSlot.updateMany({
+        where: { id: slotId, occupiedBy: userId },
+        data: { status: 'AVAILABLE', occupiedBy: null, occupiedAt: null },
+      });
+      if (count === 0) return false;
+      await tx.slotEvent.create({ data: { slotId, userId, action: 'RELEASE' } });
+      return true;
+    });
+  }
 }
 
 module.exports = SlotRepository;
