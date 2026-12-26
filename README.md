@@ -4,6 +4,13 @@ Software Engineering Lab – course project (Track B: Web Application).
 
 A web app that shows which campus parking slots are free in real time, lets students and staff occupy and release a slot, and lets administrators manage slots and see how full each area is.
 
+## Live site
+Website: https://university-parking-hcnw.onrender.com
+
+API documentation (Swagger): https://university-parking-hcnw.onrender.com/api/docs/
+
+The free hosting sleeps after 15 minutes without visitors, so the first visit can take a minute or two.
+
 ## Team
 | Member | Role |
 |---|---|
